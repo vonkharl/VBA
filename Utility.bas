@@ -1,7 +1,9 @@
 Attribute VB_Name = "Utility"
 Option Explicit
 
-Public Function GetLastRowColumn(ByRef r As Range, Optional ByVal ByRowOrCol As Long = 1) As Long
+' Return last used Row or Col of given range
+' Best used after making all data visible (hidden/filters removed)
+Public Function GetLastRowColumn&(ByRef r As Range, Optional ByVal& = 1)
     GetLastRowColumn = 0
     If r Is Nothing Then Exit Function
     
@@ -18,6 +20,7 @@ Public Function GetLastRowColumn(ByRef r As Range, Optional ByVal ByRowOrCol As 
     On Error GoTo 0
 End Function
 
+' Make all data visible on Worksheet
 Public Sub ShowAllData(ByRef ws As Worksheet)
     On Error Resume Next
     With ws
