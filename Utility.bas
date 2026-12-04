@@ -31,7 +31,15 @@ Public Sub ShowAllData(ByRef ws As Worksheet)
     On Error GoTo 0
 End Sub
 
-Public Sub BubbleSort_2DArray(ByRef arr As Variant, ByRef COL_TO_SORTBY&)
+Public Sub BubbleSort(ByRef arr As Variant, Optional ByVal COL_TO_SORTBY& = 1)
+    If GetArrayDimensions(arr) > 1 Then
+        Call BubbleSort_2DArray(arr, COL_TO_SORTBY)
+        Exit Sub
+    End If
+    '1D Array to do
+End Sub
+
+Private Sub BubbleSort_2DArray(ByRef arr As Variant, ByVal COL_TO_SORTBY&)
     Dim i&, j&
     For i = LBound(arr, 1) To UBound(arr, 1) Step 1
         For j = LBound(arr, 1) To UBound(arr, 1) - 1 Step 1
@@ -51,3 +59,15 @@ Private Sub Swap2DArray(ByRef arr As Variant, Row&)
         arr(Row, j) = t
     Next j
 End Sub
+
+Private Function GetArrayDimensions&(ByRef arr As Variant)
+    If VarType(arr) < 8192 Then GetArrayDimensions = -1
+    Dim i&, x&
+    On Error GoTo QuitLoop
+    For i = 1 To 32 Step 1
+        x = UBound(arr, i)
+    Next i
+    
+QuitLoop:
+    GetArrayDimensions = i - 1
+End Function
