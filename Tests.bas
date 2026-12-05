@@ -1,6 +1,58 @@
 Attribute VB_Name = "Tests"
 Option Explicit
 
+Public Sub TEST_SLICE()
+    ' Test Utility.Slice(ByVal c_ As Variant, ByVal slicer_op$) function
+    
+    Const t_01$ = "First_Part_Second_Part"
+
+    Debug.Assert Slice(t_01, "0:10") = "First_Part": Debug.Print "Success!", Chr(34) & "Slice(t_01, '0:10')" & Chr(34)
+    Debug.Assert Slice(t_01, "12:") = "Second_Part": Debug.Print "Success!", Chr(34) & "Slice(t_01, '12:')" & Chr(34)
+    Debug.Assert Slice(t_01, "11:11") = "_": Debug.Print "Success!", Chr(34) & "Slice(t_01, '11:11')" & Chr(34)
+    Debug.Assert Slice(t_01, "19:23") = "Part": Debug.Print "Success!", Chr(34) & "Slice(t_01, '19:23')" & Chr(34)
+    Debug.Assert Slice(t_01, "5:999") = "t_Part_Second_Part": Debug.Print "Success!", Chr(34) & "Slice(t_01, '5:999')" & Chr(34)
+    Debug.Assert Slice(t_01, "-4") = "First_Part_Second_": Debug.Print "Success!", Chr(34) & "Slice(t_01, '-4')" & Chr(34)
+    Debug.Assert Slice(t_01, "0:18") = "First_Part_Second_": Debug.Print "Success!", Chr(34) & "Slice(t_01, '0:18')" & Chr(34)
+    Debug.Assert Slice(t_01, ":-4") = "First_Part_Second_": Debug.Print "Success!", Chr(34) & "Slice(t_01, ':-4')" & Chr(34)
+    Debug.Assert Slice(t_01, "8:-4") = "First_Part_Second_": Debug.Print "Success!", Chr(34) & "Slice(t_01, '8:-4')" & Chr(34)
+    
+    Dim arr As Variant: ReDim arr(1 To 6): arr(1) = "H": arr(2) = "a": arr(3) = "s": arr(4) = "N": arr(5) = "o": arr(6) = "t"
+    Debug.Assert Slice(arr, "0:3")(1) = "H"
+    Debug.Assert Slice(arr, "0:3")(2) = "a"
+    Debug.Assert Slice(arr, "0:3")(3) = "s"
+    Debug.Assert UBound(Slice(arr, "0:3")) = 3: Debug.Print "Success!", Chr(34) & "Slice(arr, '0:3')" & Chr(34)
+    Debug.Assert Slice(arr, "1:3")(1) = "H"
+    Debug.Assert Slice(arr, "1:3")(2) = "a"
+    Debug.Assert Slice(arr, "1:3")(3) = "s"
+    Debug.Assert UBound(Slice(arr, "1:3")) = 3: Debug.Print "Success!", Chr(34) & "Slice(arr, '1:3')" & Chr(34)
+    Debug.Assert Slice(arr, "4:6")(1) = "N"
+    Debug.Assert Slice(arr, "4:6")(2) = "o"
+    Debug.Assert Slice(arr, "4:6")(3) = "t"
+    Debug.Assert UBound(Slice(arr, "4:6")) = 3: Debug.Print "Success!", Chr(34) & "Slice(arr, '4:6')" & Chr(34)
+    Debug.Assert Slice(arr, "-3")(1) = "H"
+    Debug.Assert Slice(arr, "-3")(2) = "a"
+    Debug.Assert Slice(arr, "-3")(3) = "s"
+    Debug.Assert UBound(Slice(arr, "-3")) = 3: Debug.Print "Success!", Chr(34) & "Slice(arr, '-3')" & Chr(34)
+    Debug.Assert Slice(arr, "6:6")(1) = "t"
+    Debug.Assert Slice(arr, "2:2")(1) = "a"
+    Debug.Assert Slice(arr, "2:999")(1) = "a"
+    Debug.Assert Slice(arr, "2:999")(2) = "s"
+    Debug.Assert Slice(arr, "2:999")(3) = "N"
+    Debug.Assert Slice(arr, "2:999")(4) = "o"
+    Debug.Assert Slice(arr, "2:999")(5) = "t": Debug.Print "Success!", Chr(34) & "Slice(arr, '2:999')" & Chr(34)
+    Debug.Assert Slice(arr, "-99")(1) = "H"
+    Debug.Assert Slice(arr, "-99")(6) = "t": Debug.Print "Success!", Chr(34) & "Slice(arr, '-99')" & Chr(34)
+    Debug.Assert Slice(arr, ":-99")(6) = "t": Debug.Print "Success!", Chr(34) & "Slice(arr, ':-99')" & Chr(34)
+    
+    arr = Array("H", "a", "s", "N", "o", "t")
+    Debug.Assert Slice(arr, "0:3")(1) = "H"
+    Debug.Assert Slice(arr, "0:3")(2) = "a"
+    Debug.Assert Slice(arr, "0:3")(3) = "s"
+    Debug.Assert Slice(arr, "0:3")(4) = "N"
+    Debug.Assert UBound(Slice(arr, "0:3")) = 4: Debug.Print "Success!", Chr(34) & "Slice(Array, '0:3')" & Chr(34)
+    
+End Sub
+
 Public Sub TEST_BUBBLE_SORT()
     Dim arr As Variant: ReDim arr(1 To 5, 1 To 3)
     arr(1, 1) = 9: arr(1, 2) = 6: arr(1, 3) = "c"

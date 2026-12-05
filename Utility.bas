@@ -1,9 +1,108 @@
 Attribute VB_Name = "Utility"
 Option Explicit
+Option Base 1
 
 ' Return last used Row or Col of given range
 ' Best used after making all data visible (hidden/filters removed)
-Public Function GetLastRowColumn&(ByRef r As Range, Optional ByVal& = 1)
+Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
+    ' Inspired from Python[1:7] or [-3] slice function
+    ' slicer_op is inclusive, so from x to y, y included: x:y
+    
+    Dim op$: op = "STRING": If VarType(c_) >= 8192 Then op = "ARRAY"
+    slicer_op = Replace(slicer_op, " ", vbNullString)
+    If Left(slicer_op, 1) = ":" Then slicer_op = "0" & slicer_op
+    
+    Dim Result As Variant, Start&, Endd&, s As Variant, c$, i&, arr As Variant, steps&, arr_counter&
+    
+    Dim rev_count&
+    
+    Slice = c_ 'Default return
+    
+    If LenB(slicer_op) = 0 Then Exit Function
+    
+    'Negative sign
+    If InStr(1, slicer_op, "-") Then
+        s = Split(slicer_op, "-")
+        If Not IsNumeric(s(1)) Then Exit Function
+        rev_count = CLng(s(1))
+        
+        If op = "STRING" Then
+            c = CStr(c_)
+            If Len(c) <= rev_count Then
+                Slice = c
+                Exit Function
+            End If
+            Slice = Mid(c, 1, Len(c) - Abs(rev_count))
+            Exit Function
+            
+        ElseIf op = "ARRAY" Then
+            If UBound(c_) <= rev_count Then
+                Exit Function
+            End If
+            
+            ReDim arr(1 To UBound(c_) - Abs(rev_count))
+            
+            For i = LBound(c_) To UBound(c_) - Abs(rev_count)
+                arr(i) = c_(i)
+            Next i
+            Slice = arr
+            Exit Function
+            
+        Else
+            Exit Function
+        End If
+    End If
+    
+    s = Split(slicer_op, ":")
+    If UBound(s) = 1 Then
+        If Not IsNumeric(s(0)) Then Exit Function
+        If LenB(s(1)) = 0 Then s(1) = Len(c_)
+        If Not IsNumeric(s(1)) Then Exit Function
+    ElseIf UBound(s) > 1 Then
+        Exit Function
+    End If
+    
+    If op = "STRING" Then
+        If LenB(c_) = 0 Then Exit Function
+        c = CStr(c_)
+        If s(0) = 0 Then s(0) = 1
+        If CLng(s(1)) > Len(c) Then s(1) = Len(c)
+        If s(0) = 1 Then
+            Slice = Mid(c, CLng(s(0)), CLng(s(0)) + CLng(s(1)) - 1)
+        Else
+            If CLng(s(0)) = CLng(s(1)) Then
+                Slice = Mid(c, s(0), 1)
+            Else
+                Slice = Mid(c, CLng(s(0)), (CLng(s(1)) - CLng(s(0))) + 1)
+            End If
+        End If
+        Exit Function
+        
+    ElseIf op = "ARRAY" Then
+        If UBound(c_) = 0 Then Exit Function
+        If UBound(c_) < s(1) Then s(1) = UBound(c_)
+        If LBound(c_) = 1 And s(0) = 0 Then s(0) = 1
+        If s(0) > s(1) Then Exit Function
+        
+        steps = CLng(s(1)) - CLng(s(0)) + 1
+        ReDim arr(1 To steps)
+        arr_counter = CLng(s(0))
+        
+        For i = 1 To steps Step 1
+            arr(i) = c_(arr_counter)
+            arr_counter = arr_counter + 1
+        Next i
+        Slice = arr
+        Exit Function
+        
+    Else
+        Result = c
+    End If
+    
+    Slice = Result
+End Function
+
+Public Function GetLastRowColumn(ByRef r As Range, Optional ByVal ByRowOrCol As Long = 1) As Long
     GetLastRowColumn = 0
     If r Is Nothing Then Exit Function
     
@@ -20,7 +119,6 @@ Public Function GetLastRowColumn&(ByRef r As Range, Optional ByVal& = 1)
     On Error GoTo 0
 End Function
 
-' Make all data visible on Worksheet
 Public Sub ShowAllData(ByRef ws As Worksheet)
     On Error Resume Next
     With ws
@@ -56,20 +154,28 @@ Private Sub BubbleSort_2DArray(ByRef arr As Variant, ByVal COL_TO_SORTBY&)
     For i = LBound(arr, 1) To UBound(arr, 1) Step 1
         For j = LBound(arr, 1) To UBound(arr, 1) - 1 Step 1
             If arr(j, COL_TO_SORTBY) > arr(j + 1, COL_TO_SORTBY) Then
-                Call Swap2DArray(arr, j)
+                Call SwapRowsInArray(arr, j)
             End If
         Next j
     Next i
 End Sub
 
-Private Sub Swap2DArray(ByRef arr As Variant, Row&)
+Private Sub SwapRowsInArray(ByRef arr As Variant, ByVal Row&)
     'Will Swap Row with Row+1
+    Dim dimensions&:  dimensions = GetArrayDimensions(arr)
     Dim j&, t As Variant
-    For j = LBound(arr, 2) To UBound(arr, 2) Step 1
-        t = arr(Row + 1, j)
-        arr(Row + 1, j) = arr(Row, j)
-        arr(Row, j) = t
-    Next j
+    
+    If dimensions = 1 Then
+        t = arr(Row + 1)
+        arr(Row + 1) = arr(Row)
+        arr(Row) = t
+    ElseIf dimensions >= 2 Then
+        For j = LBound(arr, 2) To UBound(arr, 2) Step 1
+            t = arr(Row + 1, j)
+            arr(Row + 1, j) = arr(Row, j)
+            arr(Row, j) = t
+        Next j
+    End If
 End Sub
 
 Private Function GetArrayDimensions&(ByRef arr As Variant)
