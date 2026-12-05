@@ -35,8 +35,20 @@ Public Sub BubbleSort(ByRef arr As Variant, Optional ByVal COL_TO_SORTBY& = 1)
     If GetArrayDimensions(arr) > 1 Then
         Call BubbleSort_2DArray(arr, COL_TO_SORTBY)
         Exit Sub
+    Else
+        Call BubbleSort_1DArray(arr)
     End If
-    '1D Array to do
+End Sub
+
+Private Sub BubbleSort_1DArray(ByRef arr As Variant)
+    Dim i&, j&
+    For i = LBound(arr) To UBound(arr) Step 1
+        For j = LBound(arr) To UBound(arr) - 1 Step 1
+            If arr(j) > arr(j + 1) Then
+                Call Swap2DArray(arr, j)
+            End If
+        Next j
+    Next i
 End Sub
 
 Private Sub BubbleSort_2DArray(ByRef arr As Variant, ByVal COL_TO_SORTBY&)
