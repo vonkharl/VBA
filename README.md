@@ -4,7 +4,7 @@ https://github.com/WilliamSmithEdward/pyOpenVBA
 python -m pyopenvba --help
 
 # Extract all modules from file:
->python -m pyopenvba pull .\Library.xlsm .\ct
+>python -m pyopenvba pull D:\VBA\Library.xlsm D:\Git\ct
 
 # Push all modules in folder to file:
->python -m pyopenvba push .\ct .\Library.xlsm
+>python -m pyopenvba push D:\Git\ct D:\Git\Library.xlsm

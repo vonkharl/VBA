@@ -2,8 +2,6 @@ Attribute VB_Name = "Utility"
 Option Explicit
 Option Base 1
 
-' Return last used Row or Col of given range
-' Best used after making all data visible (hidden/filters removed)
 Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
     ' Inspired from Python[1:7] or [-3] slice function
     ' slicer_op is inclusive, so from x to y, y included: x:y
@@ -102,6 +100,9 @@ Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
     Slice = Result
 End Function
 
+
+' Return last used Row or Col of given range
+' Best used after making all data visible (hidden/filters removed)
 Public Function GetLastRowColumn(ByRef r As Range, Optional ByVal ByRowOrCol As Long = 1) As Long
     GetLastRowColumn = 0
     If r Is Nothing Then Exit Function
@@ -119,6 +120,7 @@ Public Function GetLastRowColumn(ByRef r As Range, Optional ByVal ByRowOrCol As 
     On Error GoTo 0
 End Function
 
+' Make all data visible on Worksheet
 Public Sub ShowAllData(ByRef ws As Worksheet)
     On Error Resume Next
     With ws
@@ -129,6 +131,7 @@ Public Sub ShowAllData(ByRef ws As Worksheet)
     On Error GoTo 0
 End Sub
 
+' Basic/dumb sorting through BubbleSort - sort by given column# for multi-dimension arrays
 Public Sub BubbleSort(ByRef arr As Variant, Optional ByVal COL_TO_SORTBY& = 1)
     If GetArrayDimensions(arr) > 1 Then
         Call BubbleSort_2DArray(arr, COL_TO_SORTBY)
@@ -178,7 +181,7 @@ Private Sub SwapRowsInArray(ByRef arr As Variant, ByVal Row&)
     End If
 End Sub
 
-Private Function GetArrayDimensions&(ByRef arr As Variant)
+Public Function GetArrayDimensions&(ByRef arr As Variant)
     If VarType(arr) < 8192 Then GetArrayDimensions = -1
     Dim i&, x&
     On Error GoTo QuitLoop
@@ -188,4 +191,39 @@ Private Function GetArrayDimensions&(ByRef arr As Variant)
     
 QuitLoop:
     GetArrayDimensions = i - 1
+End Function
+
+' Return a base-1 array with all user selected files
+Public Function SelectFiles(Optional ByVal single_file_only As Boolean = True, _
+                            Optional ByVal the_title$ = "Select File(s)", _
+                            Optional ByVal look_in_and_or_for$ = "", _
+                            Optional filters_name$ = "All Files", _
+                            Optional filters_file_types$ = "*.*") As Variant
+    
+    With Application.FileDialog(msoFileDialogFilePicker)
+        .AllowMultiSelect = Not single_file_only
+        .Title = the_title
+        .InitialFileName = look_in_and_or_for
+        .Filters.Clear
+        .Filters.Add filters_name, filters_file_types
+        .Show
+        
+        Dim arr As Variant, i&
+        If .SelectedItems.Count = 0 Then
+            ReDim arr(1 To 1): arr(1) = vbNullString
+        ElseIf .SelectedItems.Count = 1 Then
+            ReDim arr(1 To 1): arr(1) = .SelectedItems(1)
+        Else
+            ReDim arr(1 To .SelectedItems.Count)
+            For i = 1 To .SelectedItems.Count Step 1
+                arr(i) = .SelectedItems(i)
+            Next i
+        End If
+        SelectFiles = arr
+    End With
+End Function
+
+' Return current user path to Downloads folder
+Public Function GetDownloadFolder$(Optional with_ending_slash As Boolean = False)
+    GetDownloadFolder = Environ("UserProfile") & "\Downloads" & IIf(with_ending_slash, "\", vbNullString)
 End Function

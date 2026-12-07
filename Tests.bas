@@ -94,3 +94,19 @@ Public Sub TEST_BUBBLE_SORT()
         .Range("D7").Resize(UBound(r, 1), 3).Value = r
     End With
 End Sub
+
+Public Sub TEST_SELECT_FILES()
+    Dim the_file$, file_array As Variant, i&
+    
+    the_file = SelectFiles(True, "Do not select any file - click cancel", "C:\temp\*.*", "All Files(((s)))", "*.*)")(1)
+    Debug.Assert LenB(the_file) = 0
+    
+    file_array = SelectFiles(False, "Select 3 files", "C:\temp\*.*", "All Files(((s)))", "*.*)")
+    Debug.Assert UBound(file_array) = 3
+End Sub
+
+Public Sub TEST_GetDownloadFolder()
+    'Modify path to suit your username
+    Debug.Assert GetDownloadFolder(False) = "C:\Users\Home\Downloads"
+    Debug.Assert GetDownloadFolder(True) = "C:\Users\Home\Downloads\"
+End Sub
