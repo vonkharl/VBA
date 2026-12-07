@@ -39,3 +39,7 @@ Public Function GetLogs$(Optional separator$ = vbNewLine)
     Next i
     GetLogs = s
 End Function
+
+Public Function Count&()
+    Count = Logs.Count
+End Function

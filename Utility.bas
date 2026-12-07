@@ -227,3 +227,57 @@ End Function
 Public Function GetDownloadFolder$(Optional with_ending_slash As Boolean = False)
     GetDownloadFolder = Environ("UserProfile") & "\Downloads" & IIf(with_ending_slash, "\", vbNullString)
 End Function
+
+' Create/Append string to target file
+Public Sub WriteDataToFile(ByRef data_to_write$, target_location_and_filename$, Optional append_data As Boolean = False)
+    If LenB(data_to_write) = 0 Then Exit Sub
+    If LenB(target_location_and_filename) = 0 Then Exit Sub
+    Dim ff&: ff = FreeFile
+    
+    If append_data Then
+        Open target_location_and_filename For Append As #ff
+        Write #ff, data_to_write
+        Close #ff
+    Else
+        Open target_location_and_filename For Output As #ff
+        Write #ff, data_to_write
+        Close #ff
+    End If
+End Sub
+
+' Return one string with entire target file content
+Public Function ReadEntireTextFile$(ByVal file_location_and_name$)
+    ReadEntireTextFile = vbNullString
+    If LenB(file_location_and_name) = 0 Then Exit Function
+    If LenB(Dir(file_location_and_name, vbNormal)) = 0 Then Exit Function
+    Dim ff&: ff = FreeFile
+    
+    Open file_location_and_name For Input As ff
+    ReadEntireTextFile = Input$(LOF(ff), ff)
+    Close ff
+End Function
+
+' Fill array with each line in target file
+Public Sub ReadFile_ToArray(ByVal file_location_and_name$, ByRef arr As Variant)
+    Dim FSO As FileSystemObject, f As File, ts As TextStream, row_count&, Row&
+    Set FSO = New FileSystemObject
+    Set f = FSO.GetFile(file_location_and_name)
+    
+    Set ts = f.OpenAsTextStream
+    row_count = 0
+    While Not ts.AtEndOfStream
+        ts.SkipLine
+        row_count = row_count + 1
+    Wend
+    ts.Close
+    
+    ReDim arr(1 To row_count)
+    Row = 1
+    Set ts = f.OpenAsTextStream
+    While Not ts.AtEndOfStream
+        arr(Row) = ts.ReadLine
+        Row = Row + 1
+    Wend
+    
+    Set ts = Nothing: Set f = Nothing: Set FSO = Nothing
+End Sub

@@ -146,6 +146,27 @@ Public Sub TEST_Logs()
     Dim lg As Logger: Set lg = New Logger
     lg.Log ("Hello"): lg.Log ("World")
     Debug.Assert lg.GetLogs(" ") = "Hello World"
-    
+    Call lg.Clear
+    Debug.Assert lg.Count = 0
     Set lg = Nothing
+End Sub
+
+Public Sub TEST_WriteDataToFile()
+    Const my_data$ = "Hello World!" & vbNewLine & "This is the first line."
+    Call WriteDataToFile(my_data, "C:\temp\my_vba_file.txt", False)
+    Call WriteDataToFile("This is a second line", "C:\temp\my_vba_file.txt", True)
+End Sub
+
+Public Sub TEST_ReadEntireTextFile()
+    Dim my_file$: my_file = "C:\temp\my_vba_file.txt"
+    my_file = ReadEntireTextFile(my_file)
+    Dim s As Variant: s = Split(my_file, vbNewLine)
+    Debug.Assert s(0) = Chr(34) & "Hello World!"
+    Debug.Assert s(1) = "This is the first line." & Chr(34)
+End Sub
+
+Public Sub TEST_ReadFile_ToArray()
+    Dim arr As Variant, my_file$: my_file = "C:\temp\my_vba_file.txt"
+    Call ReadFile_ToArray(my_file, arr)
+    Stop
 End Sub
