@@ -1,6 +1,5 @@
 Attribute VB_Name = "Utility"
 Option Explicit
-Option Base 1
 
 Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
     ' Inspired from Python[1:7] or [-3] slice function
@@ -10,15 +9,13 @@ Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
     slicer_op = Replace(slicer_op, " ", vbNullString)
     If Left(slicer_op, 1) = ":" Then slicer_op = "0" & slicer_op
     
-    Dim Result As Variant, Start&, Endd&, s As Variant, c$, i&, arr As Variant, steps&, arr_counter&
-    
-    Dim rev_count&
+    Dim Result As Variant, Start&, Endd&, s As Variant, c$, i&, arr As Variant, steps&, arr_counter&, rev_count&
     
     Slice = c_ 'Default return
     
     If LenB(slicer_op) = 0 Then Exit Function
     
-    'Negative sign
+    'Negative sign handled first
     If InStr(1, slicer_op, "-") Then
         s = Split(slicer_op, "-")
         If Not IsNumeric(s(1)) Then Exit Function
@@ -100,7 +97,6 @@ Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
     Slice = Result
 End Function
 
-
 ' Return last used Row or Col of given range
 ' Best used after making all data visible (hidden/filters removed)
 Public Function GetLastRowColumn(ByRef r As Range, Optional ByVal ByRowOrCol As Long = 1) As Long
@@ -142,17 +138,19 @@ Public Sub BubbleSort(ByRef arr As Variant, Optional ByVal COL_TO_SORTBY& = 1)
 End Sub
 
 Private Sub BubbleSort_1DArray(ByRef arr As Variant)
+    ' Called from BubbleSort for 1D arrays
     Dim i&, j&
     For i = LBound(arr) To UBound(arr) Step 1
         For j = LBound(arr) To UBound(arr) - 1 Step 1
             If arr(j) > arr(j + 1) Then
-                Call Swap2DArray(arr, j)
+                Call SwapRowsInArray(arr, j)
             End If
         Next j
     Next i
 End Sub
 
 Private Sub BubbleSort_2DArray(ByRef arr As Variant, ByVal COL_TO_SORTBY&)
+    ' Called from BubbleSort for 2D arrays
     Dim i&, j&
     For i = LBound(arr, 1) To UBound(arr, 1) Step 1
         For j = LBound(arr, 1) To UBound(arr, 1) - 1 Step 1
@@ -163,20 +161,22 @@ Private Sub BubbleSort_2DArray(ByRef arr As Variant, ByVal COL_TO_SORTBY&)
     Next i
 End Sub
 
-Private Sub SwapRowsInArray(ByRef arr As Variant, ByVal Row&)
-    'Will Swap Row with Row+1
+Public Sub SwapRowsInArray(ByRef arr As Variant, ByVal first_row&, Optional next_row& = 0)
+    ' Swap 2 rows in an array
+    ' If next_row not specified, first_row + 1
     Dim dimensions&:  dimensions = GetArrayDimensions(arr)
     Dim j&, t As Variant
+    If next_row <= 0 Then next_row = first_row + 1
     
     If dimensions = 1 Then
-        t = arr(Row + 1)
-        arr(Row + 1) = arr(Row)
-        arr(Row) = t
+        t = arr(next_row)
+        arr(next_row) = arr(first_row)
+        arr(first_row) = t
     ElseIf dimensions >= 2 Then
         For j = LBound(arr, 2) To UBound(arr, 2) Step 1
-            t = arr(Row + 1, j)
-            arr(Row + 1, j) = arr(Row, j)
-            arr(Row, j) = t
+            t = arr(next_row, j)
+            arr(next_row, j) = arr(first_row, j)
+            arr(first_row, j) = t
         Next j
     End If
 End Sub

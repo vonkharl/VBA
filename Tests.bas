@@ -53,7 +53,7 @@ Public Sub TEST_SLICE()
     
 End Sub
 
-Public Sub TEST_BUBBLE_SORT()
+Public Sub TEST_SwapRowsInArray()
     Dim arr As Variant: ReDim arr(1 To 5, 1 To 3)
     arr(1, 1) = 9: arr(1, 2) = 6: arr(1, 3) = "c"
     arr(2, 1) = 7: arr(2, 2) = 2: arr(2, 3) = "a"
@@ -61,10 +61,41 @@ Public Sub TEST_BUBBLE_SORT()
     arr(4, 1) = 3: arr(4, 2) = 10: arr(4, 3) = "y"
     arr(5, 1) = 1: arr(5, 2) = 4: arr(5, 3) = "p"
     
+    Call SwapRowsInArray(arr, 1, 5)
+    Debug.Assert arr(1, 1) = 1
+    Debug.Assert arr(1, 2) = 4
+    Debug.Assert arr(1, 3) = "p"
+    Debug.Assert arr(5, 1) = 9
+    Debug.Assert arr(5, 2) = 6
+    Debug.Assert arr(5, 3) = "c"
+    
+    Call SwapRowsInArray(arr, 2)
+    Debug.Assert arr(2, 1) = 5
+    Debug.Assert arr(2, 2) = 8
+    Debug.Assert arr(2, 3) = "m"
+    Debug.Assert arr(3, 1) = 7
+    Debug.Assert arr(3, 2) = 2
+    Debug.Assert arr(3, 3) = "a"
+    
+    arr = Array(6, 3, 1)
+    Call SwapRowsInArray(arr, 0)
+    Debug.Assert arr(0) = 3
+    Debug.Assert arr(1) = 6
+    Call SwapRowsInArray(arr, 0, 2)
+    Debug.Assert arr(0) = 1
+    Debug.Assert arr(2) = 3
+End Sub
+
+Public Sub TEST_BUBBLE_SORT()
+    Dim arr As Variant: ReDim arr(1 To 5, 1 To 3)
+    arr(1, 1) = 9: arr(1, 2) = 6: arr(1, 3) = "c"
+    arr(2, 1) = 7: arr(2, 2) = 2: arr(2, 3) = "a"
+    arr(3, 1) = 5: arr(3, 2) = 8: arr(3, 3) = "m"
+    arr(4, 1) = 3: arr(4, 2) = 10: arr(4, 3) = "y"
+    arr(5, 1) = 1: arr(5, 2) = 4: arr(5, 3) = "p"
     Dim r As Variant: r = arr
     
-    
-    With Sheet3
+    With Sheet3 'Update to whatever sheet you want the output - for visual review
         .Range("A1").Resize(UBound(arr, 1), 3).Value = arr
         Call BubbleSort(arr, 1)
         Debug.Assert arr(1, 1) = 1
@@ -109,4 +140,12 @@ Public Sub TEST_GetDownloadFolder()
     'Modify path to suit your username
     Debug.Assert GetDownloadFolder(False) = "C:\Users\Home\Downloads"
     Debug.Assert GetDownloadFolder(True) = "C:\Users\Home\Downloads\"
+End Sub
+
+Public Sub TEST_Logs()
+    Dim lg As Logger: Set lg = New Logger
+    lg.Log ("Hello"): lg.Log ("World")
+    Debug.Assert lg.GetLogs(" ") = "Hello World"
+    
+    Set lg = Nothing
 End Sub
