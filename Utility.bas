@@ -1,9 +1,6 @@
 Attribute VB_Name = "Utility"
 Option Explicit
-Option Base 1
 
-' Return last used Row or Col of given range
-' Best used after making all data visible (hidden/filters removed)
 Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
     ' Inspired from Python[1:7] or [-3] slice function
     ' slicer_op is inclusive, so from x to y, y included: x:y
@@ -12,15 +9,13 @@ Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
     slicer_op = Replace(slicer_op, " ", vbNullString)
     If Left(slicer_op, 1) = ":" Then slicer_op = "0" & slicer_op
     
-    Dim Result As Variant, Start&, Endd&, s As Variant, c$, i&, arr As Variant, steps&, arr_counter&
-    
-    Dim rev_count&
+    Dim Result As Variant, Start&, Endd&, s As Variant, c$, i&, arr As Variant, steps&, arr_counter&, rev_count&
     
     Slice = c_ 'Default return
     
     If LenB(slicer_op) = 0 Then Exit Function
     
-    'Negative sign
+    'Negative sign handled first
     If InStr(1, slicer_op, "-") Then
         s = Split(slicer_op, "-")
         If Not IsNumeric(s(1)) Then Exit Function
@@ -102,6 +97,8 @@ Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
     Slice = Result
 End Function
 
+' Return last used Row or Col of given range
+' Best used after making all data visible (hidden/filters removed)
 Public Function GetLastRowColumn(ByRef r As Range, Optional ByVal ByRowOrCol As Long = 1) As Long
     GetLastRowColumn = 0
     If r Is Nothing Then Exit Function
@@ -119,6 +116,7 @@ Public Function GetLastRowColumn(ByRef r As Range, Optional ByVal ByRowOrCol As 
     On Error GoTo 0
 End Function
 
+' Make all data visible on Worksheet
 Public Sub ShowAllData(ByRef ws As Worksheet)
     On Error Resume Next
     With ws
@@ -129,6 +127,7 @@ Public Sub ShowAllData(ByRef ws As Worksheet)
     On Error GoTo 0
 End Sub
 
+' Basic/dumb sorting through BubbleSort - sort by given column# for multi-dimension arrays
 Public Sub BubbleSort(ByRef arr As Variant, Optional ByVal COL_TO_SORTBY& = 1)
     If GetArrayDimensions(arr) > 1 Then
         Call BubbleSort_2DArray(arr, COL_TO_SORTBY)
@@ -139,17 +138,19 @@ Public Sub BubbleSort(ByRef arr As Variant, Optional ByVal COL_TO_SORTBY& = 1)
 End Sub
 
 Private Sub BubbleSort_1DArray(ByRef arr As Variant)
+    ' Called from BubbleSort for 1D arrays
     Dim i&, j&
     For i = LBound(arr) To UBound(arr) Step 1
         For j = LBound(arr) To UBound(arr) - 1 Step 1
             If arr(j) > arr(j + 1) Then
-                Call Swap2DArray(arr, j)
+                Call SwapRowsInArray(arr, j)
             End If
         Next j
     Next i
 End Sub
 
 Private Sub BubbleSort_2DArray(ByRef arr As Variant, ByVal COL_TO_SORTBY&)
+    ' Called from BubbleSort for 2D arrays
     Dim i&, j&
     For i = LBound(arr, 1) To UBound(arr, 1) Step 1
         For j = LBound(arr, 1) To UBound(arr, 1) - 1 Step 1
@@ -160,25 +161,27 @@ Private Sub BubbleSort_2DArray(ByRef arr As Variant, ByVal COL_TO_SORTBY&)
     Next i
 End Sub
 
-Private Sub SwapRowsInArray(ByRef arr As Variant, ByVal Row&)
-    'Will Swap Row with Row+1
+Public Sub SwapRowsInArray(ByRef arr As Variant, ByVal first_row&, Optional next_row& = 0)
+    ' Swap 2 rows in an array
+    ' If next_row not specified, first_row + 1
     Dim dimensions&:  dimensions = GetArrayDimensions(arr)
     Dim j&, t As Variant
+    If next_row <= 0 Then next_row = first_row + 1
     
     If dimensions = 1 Then
-        t = arr(Row + 1)
-        arr(Row + 1) = arr(Row)
-        arr(Row) = t
+        t = arr(next_row)
+        arr(next_row) = arr(first_row)
+        arr(first_row) = t
     ElseIf dimensions >= 2 Then
         For j = LBound(arr, 2) To UBound(arr, 2) Step 1
-            t = arr(Row + 1, j)
-            arr(Row + 1, j) = arr(Row, j)
-            arr(Row, j) = t
+            t = arr(next_row, j)
+            arr(next_row, j) = arr(first_row, j)
+            arr(first_row, j) = t
         Next j
     End If
 End Sub
 
-Private Function GetArrayDimensions&(ByRef arr As Variant)
+Public Function GetArrayDimensions&(ByRef arr As Variant)
     If VarType(arr) < 8192 Then GetArrayDimensions = -1
     Dim i&, x&
     On Error GoTo QuitLoop
@@ -189,3 +192,92 @@ Private Function GetArrayDimensions&(ByRef arr As Variant)
 QuitLoop:
     GetArrayDimensions = i - 1
 End Function
+
+' Return a base-1 array with all user selected files
+Public Function SelectFiles(Optional ByVal single_file_only As Boolean = True, _
+                            Optional ByVal the_title$ = "Select File(s)", _
+                            Optional ByVal look_in_and_or_for$ = "", _
+                            Optional filters_name$ = "All Files", _
+                            Optional filters_file_types$ = "*.*") As Variant
+    
+    With Application.FileDialog(msoFileDialogFilePicker)
+        .AllowMultiSelect = Not single_file_only
+        .Title = the_title
+        .InitialFileName = look_in_and_or_for
+        .Filters.Clear
+        .Filters.Add filters_name, filters_file_types
+        .Show
+        
+        Dim arr As Variant, i&
+        If .SelectedItems.Count = 0 Then
+            ReDim arr(1 To 1): arr(1) = vbNullString
+        ElseIf .SelectedItems.Count = 1 Then
+            ReDim arr(1 To 1): arr(1) = .SelectedItems(1)
+        Else
+            ReDim arr(1 To .SelectedItems.Count)
+            For i = 1 To .SelectedItems.Count Step 1
+                arr(i) = .SelectedItems(i)
+            Next i
+        End If
+        SelectFiles = arr
+    End With
+End Function
+
+' Return current user path to Downloads folder
+Public Function GetDownloadFolder$(Optional with_ending_slash As Boolean = False)
+    GetDownloadFolder = Environ("UserProfile") & "\Downloads" & IIf(with_ending_slash, "\", vbNullString)
+End Function
+
+' Create/Append string to target file
+Public Sub WriteDataToFile(ByRef data_to_write$, target_location_and_filename$, Optional append_data As Boolean = False)
+    If LenB(data_to_write) = 0 Then Exit Sub
+    If LenB(target_location_and_filename) = 0 Then Exit Sub
+    Dim ff&: ff = FreeFile
+    
+    If append_data Then
+        Open target_location_and_filename For Append As #ff
+        Write #ff, data_to_write
+        Close #ff
+    Else
+        Open target_location_and_filename For Output As #ff
+        Write #ff, data_to_write
+        Close #ff
+    End If
+End Sub
+
+' Return one string with entire target file content
+Public Function ReadEntireTextFile$(ByVal file_location_and_name$)
+    ReadEntireTextFile = vbNullString
+    If LenB(file_location_and_name) = 0 Then Exit Function
+    If LenB(Dir(file_location_and_name, vbNormal)) = 0 Then Exit Function
+    Dim ff&: ff = FreeFile
+    
+    Open file_location_and_name For Input As ff
+    ReadEntireTextFile = Input$(LOF(ff), ff)
+    Close ff
+End Function
+
+' Fill array with each line in target file
+Public Sub ReadFile_ToArray(ByVal file_location_and_name$, ByRef arr As Variant)
+    Dim FSO As FileSystemObject, f As File, ts As TextStream, row_count&, Row&
+    Set FSO = New FileSystemObject
+    Set f = FSO.GetFile(file_location_and_name)
+    
+    Set ts = f.OpenAsTextStream
+    row_count = 0
+    While Not ts.AtEndOfStream
+        ts.SkipLine
+        row_count = row_count + 1
+    Wend
+    ts.Close
+    
+    ReDim arr(1 To row_count)
+    Row = 1
+    Set ts = f.OpenAsTextStream
+    While Not ts.AtEndOfStream
+        arr(Row) = ts.ReadLine
+        Row = Row + 1
+    Wend
+    
+    Set ts = Nothing: Set f = Nothing: Set FSO = Nothing
+End Sub
