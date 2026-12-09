@@ -3,3 +3,7 @@ sheet*
 Sheet*
 ThisWorkbook*
 Module*
+
+#ignore any workbook
+*.xl*
+*.XL*
