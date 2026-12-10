@@ -260,10 +260,20 @@ End Function
 ' Fill array with each line in target file
 Public Sub ReadFile_ToArray(ByVal file_location_and_name$, ByRef arr As Variant)
     Dim FSO As FileSystemObject, f As File, ts As TextStream, row_count&, Row&
+    Const textstream_tristate& = TristateMixed
     Set FSO = New FileSystemObject
-    Set f = FSO.GetFile(file_location_and_name)
     
-    Set ts = f.OpenAsTextStream
+    ' Check if file exists
+    If LenB(Dir(file_location_and_name, vbNormal)) = 0 Then
+        Debug.Print "Error: File not found - " & file_location_and_name
+        ' Set 1D array to 2 items, both empty strings
+        ReDim arr(1 To 2): arr(1) = Empty: arr(2) = Empty
+        Exit Sub
+    End If
+    
+    Set f = FSO.GetFile(file_location_and_name)
+    Set ts = f.OpenAsTextStream(ForReading, textstream_tristate)
+    
     row_count = 0
     While Not ts.AtEndOfStream
         ts.SkipLine
@@ -273,11 +283,12 @@ Public Sub ReadFile_ToArray(ByVal file_location_and_name$, ByRef arr As Variant)
     
     ReDim arr(1 To row_count)
     Row = 1
-    Set ts = f.OpenAsTextStream
+    Set ts = f.OpenAsTextStream(ForReading, textstream_tristate)
     While Not ts.AtEndOfStream
         arr(Row) = ts.ReadLine
         Row = Row + 1
     Wend
     
+Cleanup:
     Set ts = Nothing: Set f = Nothing: Set FSO = Nothing
 End Sub
