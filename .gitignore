@@ -1,0 +1,9 @@
+# ignore all sheet files, basic modules and ThisWorkbook
+sheet*
+Sheet*
+ThisWorkbook*
+Module*
+
+#ignore any workbook
+*.xl*
+*.XL*

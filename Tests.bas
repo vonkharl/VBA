@@ -170,3 +170,50 @@ Public Sub TEST_ReadFile_ToArray()
     Call ReadFile_ToArray(my_file, arr)
     Stop
 End Sub
+
+Public Sub TEST_GetVarType()
+    Dim i As Integer, j&
+    
+    ' Integer
+    i = 42
+    Debug.Assert GetVarType(i) = "Integer"
+    
+    ' Long
+    j = 42
+    Debug.Assert GetVarType(j) = "Long"
+    
+    ' Double
+    Dim dblTest As Variant
+    dblTest = 3.14757533
+    Debug.Assert GetVarType(dblTest) = "Double"
+    Debug.Assert GetVarType(WorksheetFunction.Pi()) = "Double"
+    
+    ' Boolean
+    Debug.Assert GetVarType(True) = "Boolean"
+    Debug.Assert GetVarType(False) = "Boolean"
+    Debug.Assert Not GetVarType(1) = "Boolean"
+    
+    ' String
+    Debug.Assert GetVarType("Hello World") = "String"
+    Dim strVar As Variant: strVar = "Test"
+    Debug.Assert GetVarType(strVar) = "String"
+    
+    ' Date
+    Dim today As Date: today = Date
+    Debug.Assert GetVarType(today) = "Date"
+    Dim today2 As Variant:  today2 = CDate("01-Jan-2020")
+    Debug.Assert GetVarType(today2) = "Date"
+    
+    ' Currency
+    Dim cr As Currency: cr = 1234.56789 ^ 10 ^ -10
+    Debug.Assert GetVarType(cr) = "Currency"
+    
+    ' Array
+    Dim arr(1 To 3, 1 To 3) As Variant
+    For i = 1 To 3
+        For j = 1 To 3
+            arr(i, j) = i * j
+        Next j
+    Next i
+    Debug.Assert GetVarType(arr) = "Array" ', "Array (2D) type mismatch"
+End Sub

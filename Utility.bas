@@ -9,7 +9,7 @@ Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
     slicer_op = Replace(slicer_op, " ", vbNullString)
     If Left(slicer_op, 1) = ":" Then slicer_op = "0" & slicer_op
     
-    Dim Result As Variant, Start&, Endd&, s As Variant, c$, i&, arr As Variant, steps&, arr_counter&, rev_count&
+    Dim result As Variant, Start&, Endd&, s As Variant, c$, i&, arr As Variant, steps&, arr_counter&, rev_count&
     
     Slice = c_ 'Default return
     
@@ -91,10 +91,10 @@ Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
         Exit Function
         
     Else
-        Result = c
+        result = c
     End If
     
-    Slice = Result
+    Slice = result
 End Function
 
 ' Return last used Row or Col of given range
@@ -260,10 +260,20 @@ End Function
 ' Fill array with each line in target file
 Public Sub ReadFile_ToArray(ByVal file_location_and_name$, ByRef arr As Variant)
     Dim FSO As FileSystemObject, f As File, ts As TextStream, row_count&, Row&
+    Const textstream_tristate& = TristateMixed
     Set FSO = New FileSystemObject
-    Set f = FSO.GetFile(file_location_and_name)
     
-    Set ts = f.OpenAsTextStream
+    ' Check if file exists
+    If LenB(Dir(file_location_and_name, vbNormal)) = 0 Then
+        Debug.Print "Error: File not found - " & file_location_and_name
+        ' Set 1D array to 2 items, both empty strings
+        ReDim arr(1 To 2): arr(1) = Empty: arr(2) = Empty
+        Exit Sub
+    End If
+    
+    Set f = FSO.GetFile(file_location_and_name)
+    Set ts = f.OpenAsTextStream(ForReading, textstream_tristate)
+    
     row_count = 0
     While Not ts.AtEndOfStream
         ts.SkipLine
@@ -273,11 +283,41 @@ Public Sub ReadFile_ToArray(ByVal file_location_and_name$, ByRef arr As Variant)
     
     ReDim arr(1 To row_count)
     Row = 1
-    Set ts = f.OpenAsTextStream
+    Set ts = f.OpenAsTextStream(ForReading, textstream_tristate)
     While Not ts.AtEndOfStream
         arr(Row) = ts.ReadLine
         Row = Row + 1
     Wend
     
+Cleanup:
     Set ts = Nothing: Set f = Nothing: Set FSO = Nothing
 End Sub
+
+' Get human-readable type name from VarType
+Public Function GetVarType$(ByVal var As Variant)
+    Dim typeNum&: typeNum = VarType(var)
+    Select Case typeNum
+        Case vbEmpty
+            GetVarType = "Empty"
+        Case vbInteger
+            GetVarType = "Integer"
+        Case vbLong
+            GetVarType = "Long"
+        Case vbSingle
+            GetVarType = "Single"
+        Case vbDouble
+            GetVarType = "Double"
+        Case vbBoolean
+            GetVarType = "Boolean"
+        Case vbString
+            GetVarType = "String"
+        Case vbDate
+            GetVarType = "Date"
+        Case vbCurrency
+            GetVarType = "Currency"
+        Case vbArray To 10000
+            GetVarType = "Array"
+        Case Else
+            GetVarType = "Unknown" & Str$(typeNum)
+    End Select
+End Function
