@@ -9,7 +9,7 @@ Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
     slicer_op = Replace(slicer_op, " ", vbNullString)
     If Left(slicer_op, 1) = ":" Then slicer_op = "0" & slicer_op
     
-    Dim Result As Variant, Start&, Endd&, s As Variant, c$, i&, arr As Variant, steps&, arr_counter&, rev_count&
+    Dim result As Variant, Start&, Endd&, s As Variant, c$, i&, arr As Variant, steps&, arr_counter&, rev_count&
     
     Slice = c_ 'Default return
     
@@ -91,10 +91,10 @@ Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
         Exit Function
         
     Else
-        Result = c
+        result = c
     End If
     
-    Slice = Result
+    Slice = result
 End Function
 
 ' Return last used Row or Col of given range
@@ -292,3 +292,32 @@ Public Sub ReadFile_ToArray(ByVal file_location_and_name$, ByRef arr As Variant)
 Cleanup:
     Set ts = Nothing: Set f = Nothing: Set FSO = Nothing
 End Sub
+
+' Get human-readable type name from VarType
+Public Function GetVarType$(ByVal var As Variant)
+    Dim typeNum&: typeNum = VarType(var)
+    Select Case typeNum
+        Case vbEmpty
+            GetVarType = "Empty"
+        Case vbInteger
+            GetVarType = "Integer"
+        Case vbLong
+            GetVarType = "Long"
+        Case vbSingle
+            GetVarType = "Single"
+        Case vbDouble
+            GetVarType = "Double"
+        Case vbBoolean
+            GetVarType = "Boolean"
+        Case vbString
+            GetVarType = "String"
+        Case vbDate
+            GetVarType = "Date"
+        Case vbCurrency
+            GetVarType = "Currency"
+        Case vbArray To 10000
+            GetVarType = "Array"
+        Case Else
+            GetVarType = "Unknown" & Str$(typeNum)
+    End Select
+End Function
