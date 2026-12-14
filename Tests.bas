@@ -261,3 +261,48 @@ Public Sub TEST_MergeSort()
     arr = MergeSort(arr)
     Debug.Assert arr(1) = -5 And arr(2) = -1
 End Sub
+
+Public Sub TEST_Entity()
+    Dim arr As Variant: ReDim arr(1 To 10, 1 To 10)
+    Dim list_entities As Dictionary: Set list_entities = New Dictionary
+    Dim e As Entity, i&, k As Variant, temp_id$
+    Const COL_ID& = 1
+    
+    ' Headers
+    arr(1, 1) = "Header_ID": arr(1, 2) = "Date": arr(1, 3) = "Val_01": arr(1, 4) = "Val_02"
+    arr(1, 5) = "Val_03": arr(1, 6) = "Val_04": arr(1, 7) = "Val_05": arr(1, 8) = "Val_06"
+    
+    ' Row 2
+    arr(2, 1) = "001": arr(2, 2) = CDate("01-Jan-2020"): arr(2, 3) = 1: arr(2, 4) = 2
+    arr(2, 5) = 3: arr(2, 6) = 4: arr(2, 7) = 5: arr(2, 8) = 6
+    
+    ' Row 3
+    arr(3, 1) = "002": arr(3, 2) = CDate("01-Feb-2020"): arr(3, 3) = 10: arr(3, 4) = 20
+    arr(3, 5) = 30: arr(3, 6) = 40: arr(3, 7) = 50: arr(3, 8) = 60
+    
+    ' Row 4 - repeated ID
+    arr(4, 1) = "001": arr(4, 2) = CDate("01-Jan-2020"): arr(4, 3) = 1: arr(4, 4) = 2
+    arr(4, 5) = 3: arr(4, 6) = 4: arr(4, 7) = 5: arr(4, 8) = 6
+    
+    For i = LBound(arr, 1) + 1 To UBound(arr, 1) Step 1
+        If LenB(arr(i, COL_ID)) > 0 Then
+            temp_id = Trim(arr(i, COL_ID))
+            
+            If list_entities.Exists(temp_id) Then
+                Call list_entities(temp_id).AddRow(arr, i)
+            Else
+                Set e = New Entity
+                Call e.Initialize_Class(arr, i)
+                list_entities.Add e.ID_External, e
+                Set e = Nothing
+            End If
+        End If
+    Next i
+    
+    ' Verification
+    Set e = list_entities("001")
+    Debug.Assert e.ID_External = arr(2, COL_ID)
+    Debug.Assert e.List_Rows.Count = 2
+    
+    Set e = Nothing: Erase arr
+End Sub
