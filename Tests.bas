@@ -142,6 +142,22 @@ Public Sub TEST_GetDownloadFolder()
     Debug.Assert GetDownloadFolder(True) = "C:\Users\Home\Downloads\"
 End Sub
 
+Public Sub TEST_GetArrayDimensions()
+    Dim arr1 As Variant: ReDim arr1(1 To 5)
+    Dim arr2 As Variant: ReDim arr2(1 To 5, 1 To 5)
+    Dim arr3 As Variant: ReDim arr3(1 To 5, 1 To 5, 1 To 5)
+    Dim arr4 As Variant: ReDim arr4(1 To 5, 1 To 5, 1 To 5, 1 To 5)
+    arr1(1) = 1: arr1(2) = 2: arr1(3) = 3
+    arr2(1, 1) = 1: arr2(1, 2) = 2: arr2(1, 3) = 3
+    arr3(1, 1, 1) = 1: arr3(1, 2, 1) = 2: arr3(1, 3, 1) = 3
+    arr4(1, 1, 1, 1) = 1: arr4(1, 2, 1, 1) = 2: arr4(1, 3, 1, 1) = 3
+    
+    Debug.Assert GetArrayDimensions(arr1) = 1
+    Debug.Assert GetArrayDimensions(arr2) = 2
+    Debug.Assert GetArrayDimensions(arr3) = 3
+    Debug.Assert GetArrayDimensions(arr4) = 4
+End Sub
+
 Public Sub TEST_Logs()
     Dim lg As Logger: Set lg = New Logger
     lg.Log ("Hello"): lg.Log ("World")
@@ -215,5 +231,33 @@ Public Sub TEST_GetVarType()
             arr(i, j) = i * j
         Next j
     Next i
-    Debug.Assert GetVarType(arr) = "Array" ', "Array (2D) type mismatch"
+    Debug.Assert GetVarType(arr) = "Array"
+End Sub
+
+Public Sub TEST_MergeSort()
+    Dim arr As Variant: ReDim arr(1 To 2)
+    
+    ' Already sorted
+    arr(1) = 10: arr(2) = 20
+    arr = MergeSort(arr)
+    Debug.Assert arr(1) = 10 And arr(2) = 20
+    
+    ' Unsorted
+    arr(1) = 50: arr(2) = 30
+    arr = MergeSort(arr)
+    Debug.Assert arr(1) = 30 And arr(2) = 50
+    
+    ' x9
+    ReDim arr(1 To 9)
+    arr(1) = 2: arr(2) = 1: arr(3) = 7
+    arr(4) = 8: arr(5) = 3: arr(6) = 5
+    arr(7) = 9: arr(8) = 8: arr(9) = 6
+    arr = MergeSort(arr)
+    Debug.Assert arr(1) = 1 And arr(2) = 2 And arr(3) = 3 And arr(4) = 5 And arr(5) = 6 And arr(6) = 7 And arr(7) = 8 And arr(8) = 8 And arr(9) = 9
+    
+    ' with negative numbers
+    arr(1) = -5: arr(2) = 3: arr(3) = -1
+    arr(4) = 0: arr(5) = 2
+    arr = MergeSort(arr)
+    Debug.Assert arr(1) = -5 And arr(2) = -1
 End Sub
