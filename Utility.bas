@@ -27,7 +27,7 @@ Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
                 Slice = c
                 Exit Function
             End If
-            Slice = Mid(c, 1, Len(c) - Abs(rev_count))
+            Slice = mid(c, 1, Len(c) - Abs(rev_count))
             Exit Function
             
         ElseIf op = "ARRAY" Then
@@ -63,12 +63,12 @@ Public Function Slice(ByVal c_ As Variant, ByVal slicer_op$) As Variant
         If s(0) = 0 Then s(0) = 1
         If CLng(s(1)) > Len(c) Then s(1) = Len(c)
         If s(0) = 1 Then
-            Slice = Mid(c, CLng(s(0)), CLng(s(0)) + CLng(s(1)) - 1)
+            Slice = mid(c, CLng(s(0)), CLng(s(0)) + CLng(s(1)) - 1)
         Else
             If CLng(s(0)) = CLng(s(1)) Then
-                Slice = Mid(c, s(0), 1)
+                Slice = mid(c, s(0), 1)
             Else
-                Slice = Mid(c, CLng(s(0)), (CLng(s(1)) - CLng(s(0))) + 1)
+                Slice = mid(c, CLng(s(0)), (CLng(s(1)) - CLng(s(0))) + 1)
             End If
         End If
         Exit Function
@@ -180,6 +180,59 @@ Public Sub SwapRowsInArray(ByRef arr As Variant, ByVal first_row&, Optional next
         Next j
     End If
 End Sub
+
+' Sort 1-D Array
+Public Function MergeSort(ByRef arr As Variant) As Variant
+    If UBound(arr) = 1 Then MergeSort = arr: Exit Function
+    Dim middle&: middle = UBound(arr) / 2
+    
+    Dim a As Variant: ReDim a(1 To middle)
+    Dim b As Variant: ReDim b(1 To UBound(arr) - middle)
+    
+    Dim i&
+    For i = 1 To middle Step 1
+        a(i) = arr(i)
+    Next i
+    For i = middle + 1 To UBound(arr) Step 1
+        b(i - middle) = arr(i)
+    Next i
+    
+    MergeSort = MergeSort_Merge_Helper(MergeSort(a), MergeSort(b))
+End Function
+
+Private Function MergeSort_Merge_Helper(ByRef lft As Variant, ByRef rt As Variant) As Variant
+    ' Helper of MergeSort
+    Dim arr As Variant: ReDim arr(1 To UBound(rt) + UBound(lft))
+    Dim indexLeft&, indexRight&, ind As Long
+    indexLeft = 1: indexRight = 1: ind = 1
+    
+    While indexLeft <= UBound(lft) And indexRight <= UBound(rt)
+        If lft(indexLeft) <= rt(indexRight) Then
+            arr(ind) = lft(indexLeft)
+            indexLeft = indexLeft + 1
+            ind = ind + 1
+        Else
+            arr(ind) = rt(indexRight)
+            indexRight = indexRight + 1
+            ind = ind + 1
+        End If
+    Wend
+    
+    If indexLeft <= UBound(lft) Then
+        For ind = ind To UBound(arr) Step 1
+            arr(ind) = lft(indexLeft)
+            indexLeft = indexLeft + 1
+        Next ind
+    End If
+    If indexRight <= UBound(rt) Then
+        For ind = ind To UBound(arr) Step 1
+            arr(ind) = rt(indexRight)
+            indexRight = indexRight + 1
+        Next ind
+    End If
+    
+    MergeSort_Merge_Helper = arr
+End Function
 
 Public Function GetArrayDimensions&(ByRef arr As Variant)
     If VarType(arr) < 8192 Then GetArrayDimensions = -1
